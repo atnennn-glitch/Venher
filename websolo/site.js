@@ -93,11 +93,14 @@
   } catch {}
   const attribution = {};
   for (const field of attributionFields) {
-    const value = savedAttribution ? savedAttribution[field] : query.get(field);
-    if (typeof value === 'string' && value.trim()) attribution[field] = value.trim();
+    const savedValue = savedAttribution?.[field];
+    const value = (typeof savedValue === 'string' && savedValue.trim()) || query.get(field)?.trim();
+    if (value) attribution[field] = value;
   }
   try {
-    sessionStorage.setItem(attributionKey, JSON.stringify(attribution));
+    if (Object.keys(attribution).length) {
+      sessionStorage.setItem(attributionKey, JSON.stringify(attribution));
+    }
   } catch {}
   const telegramUrl = 'https://telegram.me/Olga_Venher_bot?start=ZGw6MzQzMTE1';
   const leadEndpoint = window.location.hostname.endsWith('chatgpt.site')
