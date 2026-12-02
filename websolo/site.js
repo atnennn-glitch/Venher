@@ -81,6 +81,24 @@
 
   const modal = document.querySelector('#lead-modal');
   const leadForm = document.querySelector('#lead-form');
+  const query = new URLSearchParams(window.location.search);
+  const attributionFields = [
+    'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
+    'campaign_id', 'adset_id', 'ad_id', 'placement', 'fbclid'
+  ];
+  const attributionKey = 'websolo-registration-attribution';
+  let savedAttribution;
+  try {
+    savedAttribution = JSON.parse(sessionStorage.getItem(attributionKey) || 'null');
+  } catch {}
+  const attribution = {};
+  for (const field of attributionFields) {
+    const value = savedAttribution ? savedAttribution[field] : query.get(field);
+    if (typeof value === 'string' && value.trim()) attribution[field] = value.trim();
+  }
+  try {
+    sessionStorage.setItem(attributionKey, JSON.stringify(attribution));
+  } catch {}
   const telegramUrl = 'https://telegram.me/Olga_Venher_bot?start=ZGw6MzQzMTE1';
   const leadEndpoint = window.location.hostname.endsWith('chatgpt.site')
     ? '/api/leads'
@@ -133,9 +151,29 @@
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         keepalive: true,
-        body: JSON.stringify({ email, source: 'webinar_6_october' })
+        body: JSON.stringify({ email, source: 'webinar_6_october', utm: attribution })
       }).catch(() => {});
 
-    window.setTimeout(() => window.location.assign(telegramUrl), 450);
+    window.setTimeout(() => {
+      if (typeof window.ssDeepLink !== 'function') {
+        window.location.assign(telegramUrl);
+        return;
+      }
+
+      const link = document.createElement('a');
+      link.className = 'websolo-smart-sender-link';
+      link.href = telegramUrl;
+      link.hidden = true;
+      document.body.append(link);
+      try {
+        window.ssDeepLink(link.className, 'explainer', false, {
+          variables: { email, ...attribution }
+        });
+        link.click();
+      } catch {
+        link.remove();
+        window.location.assign(telegramUrl);
+      }
+    }, 450);
   });
 })();
