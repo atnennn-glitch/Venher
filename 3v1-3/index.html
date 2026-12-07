@@ -7,9 +7,38 @@
   <meta name="theme-color" content="#080b09">
   <link rel="icon" href="/3v1-3/assets/icon.png">
   <link rel="stylesheet" href="/3v1-3/style.css">
+  <!-- Meta Pixel -->
+  <script>
+    (function (window, document) {
+      if (!window.fbq) {
+        const pixel = function () {
+          if (pixel.callMethod) {
+            pixel.callMethod.apply(pixel, arguments);
+          } else {
+            pixel.queue.push(arguments);
+          }
+        };
+        window.fbq = pixel;
+        if (!window._fbq) window._fbq = pixel;
+        pixel.push = pixel;
+        pixel.loaded = true;
+        pixel.version = "2.0";
+        pixel.queue = [];
+
+        const script = document.createElement("script");
+        script.async = true;
+        script.src = "https://connect.facebook.net/en_US/fbevents.js";
+        document.head.appendChild(script);
+      }
+
+      window.fbq("init", "1280398327139709");
+      window.fbq("track", "PageView");
+    })(window, document);
+  </script>
   <title>Практикум із продажів — VENHER EDU</title>
 </head>
 <body>
+  <noscript><img width="1" height="1" hidden alt="" src="https://www.facebook.com/tr?id=1280398327139709&amp;ev=PageView&amp;noscript=1"></noscript>
   <a class="skip" href="#main">Перейти до вмісту</a>
   <header class="header" id="top">
     <div class="wrap header-inner">
