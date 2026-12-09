@@ -1,0 +1,13 @@
+{
+  "name": "olia-crm-vercel",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node --check public/app.js && node --check server/worker.mjs && node --check lib/database.js && node --check lib/vercel-handler.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2",
+    "csv-parse": "^6.1.0"
+  }
+}
