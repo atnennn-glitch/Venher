@@ -1,0 +1,31 @@
+
+.team-pill{display:inline-flex;margin:0 0 12px;padding:9px 16px;border:1px solid var(--accent,#ff8531);border-radius:100px;color:var(--accent,#ff8531);font-size:1rem;font-weight:700}
+.team-intro{margin:0 0 20px;color:#f5f5ef;font-size:1.125rem;font-weight:600;line-height:1.5}
+.team-experts{padding-block:88px;border-bottom:1px solid var(--line,#292929)}
+.team-experts h2{font-size:clamp(2.1rem,4.3vw,4rem);line-height:1.1;letter-spacing:-.045em;margin:0 0 22px}
+.team-section-intro{max-width:650px;color:#aaa;line-height:1.6;font-size:1.125rem;margin:0 0 36px}
+.team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.team-card{border:1px solid var(--line,#292929);border-radius:24px;overflow:hidden;background:#111}
+.team-photo{height:450px;overflow:hidden;background:#d9dedb}
+.team-photo img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
+.team-photo-olha img{height:100%;object-position:center 20%}
+.team-card-copy{padding:28px}
+.team-card-copy .kicker{font-size:.875rem;letter-spacing:.08em;margin-bottom:12px;line-height:1.6}
+.team-card-copy h3{font-size:clamp(1.5rem,2.5vw,2rem);line-height:1.2;margin:0 0 14px;letter-spacing:-.035em}
+.team-card-copy>p:last-child{color:#aaa;font-size:1rem;line-height:1.7;margin:0}
+@media(max-width:640px){.team-grid{grid-template-columns:1fr;gap:24px}.team-photo{height:420px}.team-experts{padding-block:64px}.team-card-copy{padding:24px}.team-intro{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){.logo-track{animation:none!important}}
+
+.team-hero{max-width:580px}
+.team-hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.team-hero-card{margin:0;border:1px solid var(--line,#292929);border-radius:22px;overflow:hidden;background:#111;min-width:0}
+.team-hero-photo{height:300px;overflow:hidden;background:#d9dedb}
+.team-hero .team-hero-photo img{width:100%;height:100%;object-fit:cover;object-position:center 20%;border-radius:0}
+.team-hero-card figcaption{padding:20px 15px;display:grid;gap:8px}
+.team-hero-card figcaption span{color:var(--accent,#ff8531);font-size:.875rem}
+.team-hero-card figcaption strong{font-size:1.125rem;line-height:1.35}
+.team-legal{grid-column:1/-1;border-top:1px solid var(--line,#292929);padding-top:28px;max-width:650px;overflow-wrap:anywhere}
+.team-legal>strong{color:#f5f5ef;font-size:1rem}
+.team-legal p{font-size:1rem;line-height:1.6;color:#aaa;margin:12px 0}
+.team-legal a{color:inherit}
+@media(max-width:640px){.team-hero-photo{height:240px}.team-hero-grid{gap:12px}.team-hero-card figcaption{padding:16px 12px}.team-hero-card figcaption strong{font-size:1rem}}
