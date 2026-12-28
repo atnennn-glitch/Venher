@@ -1,0 +1,20 @@
+.legal-modal{box-sizing:border-box;width:min(960px,calc(100vw - 48px));max-width:none;height:min(880px,calc(100dvh - 48px));max-height:none;margin:auto;padding:0;border:1px solid #383838;border-radius:24px;background:#111;color:#f5f5ef;overflow:hidden;box-shadow:0 24px 100px #0008}
+.legal-modal::backdrop{background:rgb(0 0 0/.8)}
+.legal-modal[open]{display:flex;flex-direction:column}
+.legal-modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex:none;padding:28px 32px;border-bottom:1px solid #333;background:#171717}
+.legal-modal-header p{margin:0 0 8px;color:#ff8531;font-size:.875rem;line-height:1.5}
+.legal-modal-header h2{margin:0;font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;letter-spacing:-.03em}
+.legal-close{flex:none;width:44px;height:44px;padding:0;border:1px solid #555;border-radius:50%;background:#222;color:#fff;font-size:1.75rem;line-height:1;cursor:pointer}
+.legal-close:hover{background:#333}
+.legal-close:focus-visible,.legal-modal-scroll:focus-visible{outline:2px solid #ff8531;outline-offset:-4px}
+.legal-modal-scroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:32px;scrollbar-gutter:stable}
+.legal-copy{font:400 1rem/1.75 Arial,Helvetica,sans-serif;color:#ddd;overflow-wrap:anywhere}
+.legal-copy p{margin:0 0 1em}
+.legal-copy h3{font-size:1.125rem;line-height:1.45;font-weight:700;margin:2em 0 1em;color:#fff;letter-spacing:0}
+.legal-copy ul{padding-left:1.5em;margin:0 0 1em;list-style:disc}
+.legal-copy li{margin:.35em 0}
+.legal-document{margin:0;background:#111;color:#f5f5ef;font:1rem/1.6 Arial,Helvetica,sans-serif}
+.legal-standalone{max-width:850px;margin:auto;padding:40px 24px}
+.legal-standalone>a{color:#ff8531}
+.legal-standalone h1{font-size:2rem;line-height:1.2;margin:32px 0}
+@media(max-width:640px){.legal-modal{width:calc(100vw - 20px);height:calc(100dvh - 20px);border-radius:18px}.legal-modal-header{padding:20px;gap:12px}.legal-modal-header p{font-size:.875rem}.legal-modal-header h2{font-size:1.375rem}.legal-modal-scroll{padding:24px 20px}.legal-copy{font-size:1rem;line-height:1.7}.legal-close{width:40px;height:40px}}
