@@ -29,3 +29,9 @@
 .team-legal p{font-size:1rem;line-height:1.6;color:#aaa;margin:12px 0}
 .team-legal a{color:inherit}
 @media(max-width:640px){.team-hero-photo{height:240px}.team-hero-grid{gap:12px}.team-hero-card figcaption{padding:16px 12px}.team-hero-card figcaption strong{font-size:1rem}}
+
+/* Keep the full portrait visible in the wide desktop lecturer card. */
+@media(min-width:641px){
+  .team-grid .team-card:last-child .team-photo{background:#dce2df}
+  .team-grid .team-card:last-child .team-photo img{object-fit:contain;object-position:center bottom}
+}
