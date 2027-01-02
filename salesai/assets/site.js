@@ -1,5 +1,31 @@
 (() => {
   'use strict';
+  // Local QA and standalone previews must not send events to the production pixel.
+  if (!['venher-edu.space', 'www.venher-edu.space'].includes(window.location.hostname)) return;
+  if (window.salesaiPixelReady) return;
+  const pixelId = '1280398327139709';
+  !function(f,b,e,v,n,t,s) {
+    if (f.fbq) return;
+    n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if (!f._fbq) f._fbq=n;
+    n.push=n;n.loaded=true;n.version='2.0';n.queue=[];
+    t=b.createElement(e);t.async=true;t.src=v;
+    s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s);
+  }(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  window.fbq('init', pixelId);
+  window.fbq('trackSingle', pixelId, 'PageView', { content_name: 'SalesAI' });
+  window.salesaiPixelReady = true;
+  window.salesaiTrackLead = () => {
+    try {
+      window.fbq('trackSingle', pixelId, 'Lead', { content_name: 'SalesAI' });
+    } catch (_) {
+      // Analytics must not interrupt an accepted application.
+    }
+  };
+})();
+
+(() => {
+  'use strict';
   const menu = document.querySelector('.menu-toggle');
   const navigation = document.querySelector('#navigation');
   function closeMenu() {
@@ -142,6 +168,7 @@
       });
       const result = await response.json();
       if (!response.ok || result.success !== true) throw new Error('Submission failed');
+      window.salesaiTrackLead?.();
       formContent.hidden = true;
       success.hidden = false;
       success.focus({ preventScroll: true });
