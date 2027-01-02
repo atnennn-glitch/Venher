@@ -255,3 +255,78 @@
     button.querySelector('span').textContent = paused ? 'Відновити рух' : 'Зупинити рух';
   });
 })();
+
+(() => {
+  'use strict';
+  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const toggle = document.querySelector('.visual-motion-toggle');
+  const controllers = [];
+  let paused = false;
+
+  function sequence(root, frames, delay) {
+    if (!root || !frames.length || frames.some(frame => frame.some(item => !item))) return;
+    const items = [...new Set(frames.flat())];
+    const state = { root, frames, delay, index: 0, timer: null, visible: false };
+    function draw(index) {
+      const current = new Set(frames[index] || []);
+      items.forEach(item => item.classList.toggle('is-sequence-active', current.has(item)));
+      root.dataset.motionStep = String(index);
+    }
+    function advance() {
+      state.index = (state.index + 1) % frames.length;
+      draw(state.index);
+      state.timer = window.setTimeout(advance, delay);
+    }
+    state.sync = () => {
+      window.clearTimeout(state.timer);
+      state.timer = null;
+      const running = state.visible && !document.hidden && !paused && !preference.matches;
+      root.classList.toggle('is-motion-running', running);
+      if (preference.matches) draw(-1);
+      else draw(state.index);
+      if (running) state.timer = window.setTimeout(advance, delay);
+    };
+    controllers.push(state);
+    return state;
+  }
+
+  const hero = document.querySelector('.network-visual');
+  if (hero) {
+    const clockwise = ['product', 'direct', 'knowledge', 'strategy', 'scripts', 'conversations'];
+    sequence(hero, clockwise.map(key => [hero.querySelector('[data-network-node="' + key + '"]'), hero.querySelector('[data-signal="' + key + '"]')]), 1800);
+  }
+  const knowledge = document.querySelector('.expert-knowledge-map');
+  if (knowledge) {
+    const nodes = knowledge.querySelectorAll('.knowledge-node');
+    sequence(knowledge, [[nodes[0]], [nodes[1]], [knowledge.querySelector('.knowledge-hub')]], 1500);
+  }
+  const script = document.querySelector('.script-route');
+  if (script) sequence(script, [...script.children].map(item => [item]), 1600);
+
+  const byElement = new Map(controllers.map(state => [state.root, state]));
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const state = byElement.get(entry.target);
+        state.visible = entry.isIntersecting && entry.intersectionRatio >= 0.2;
+        state.sync();
+      });
+    }, { threshold: [0, 0.2], rootMargin: '0px' });
+    controllers.forEach(state => observer.observe(state.root));
+  } else {
+    controllers.forEach(state => { state.visible = true; });
+  }
+  function syncAll() {
+    controllers.forEach(state => state.sync());
+    if (toggle) {
+      toggle.hidden = preference.matches;
+      toggle.setAttribute('aria-pressed', String(paused));
+      toggle.querySelector('span').textContent = paused ? 'Відновити анімацію' : 'Зупинити анімацію';
+    }
+  }
+  toggle?.addEventListener('click', () => { paused = !paused; syncAll(); });
+  document.addEventListener('visibilitychange', syncAll);
+  if (preference.addEventListener) preference.addEventListener('change', syncAll);
+  else preference.addListener(syncAll);
+  syncAll();
+})();
