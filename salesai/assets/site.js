@@ -264,8 +264,27 @@
   const hub = system.querySelector('.pain-hub');
   const cards = [...system.querySelectorAll('.pain-card')];
   const narrow = window.matchMedia('(max-width: 820px)');
-  let queued = false;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const track = system.querySelector('.pain-scroll-track');
+  const dot = system.querySelector('.pain-scroll-dot');
+  const tail = system.querySelector('.pain-mobile-tail');
+  let queued = false, progressQueued = false, length = 0, firstY = 0, lastY = 1;
   const n = value => Math.round(value * 100) / 100;
+  function positionDot() {
+    progressQueued = false;
+    if (!narrow.matches || reduced.matches || !length) return;
+    const reading = window.innerHeight * .52 - system.getBoundingClientRect().top;
+    const progress = Math.max(0,Math.min(1,(reading-firstY)/Math.max(1,lastY-firstY)));
+    const point = track.getPointAtLength(length * progress);
+    dot.setAttribute('cx',n(point.x));
+    dot.setAttribute('cy',n(point.y));
+    system.dataset.scrollProgress = progress.toFixed(4);
+  }
+  function requestProgress() {
+    if (progressQueued) return;
+    progressQueued = true;
+    requestAnimationFrame(positionDot);
+  }
   function draw() {
     queued = false;
     const bounds = system.getBoundingClientRect();
@@ -281,14 +300,26 @@
       ring.setAttribute('r', radii[i] * Math.min(1, bounds.width / 1100));
     });
     let previous = { x: cx, y: cy + center.height / 2 + 13 };
+    const pieces = [];
+    firstY = previous.y;
     cards.forEach((card, index) => {
       const pin = card.querySelector('.pain-pin').getBoundingClientRect();
       const end = { x: pin.left - bounds.left + pin.width / 2, y: pin.top - bounds.top + pin.height / 2 };
       const path = system.querySelector('[data-pain-link="' + card.id.slice(5) + '"]');
       let d;
       if (narrow.matches) {
-        const middle = (previous.y + end.y) / 2;
-        d = `M${n(previous.x)} ${n(previous.y)}C${n(previous.x)} ${n(middle)} ${n(end.x)} ${n(middle)} ${n(end.x)} ${n(end.y)}`;
+        if (index === 0) {
+          const middle = (previous.y + end.y) / 2;
+          d = `M${n(previous.x)} ${n(previous.y)}C${n(previous.x)} ${n(middle)} ${n(end.x)} ${n(middle)} ${n(end.x)} ${n(end.y)}`;
+        } else {
+          const before = cards[index-1].getBoundingClientRect();
+          const current = card.getBoundingClientRect();
+          const bridge = (before.bottom + current.top) / 2 - bounds.top;
+          const radius = 15;
+          const direction = Math.sign(end.x-previous.x);
+          d = `M${n(previous.x)} ${n(previous.y)}L${n(previous.x)} ${n(bridge-radius)}Q${n(previous.x)} ${n(bridge)} ${n(previous.x+direction*radius)} ${n(bridge)}L${n(end.x-direction*radius)} ${n(bridge)}Q${n(end.x)} ${n(bridge)} ${n(end.x)} ${n(bridge+radius)}L${n(end.x)} ${n(end.y)}`;
+        }
+        pieces.push(d);
         previous = end;
       } else {
         const angle = Math.atan2(end.y - cy, end.x - cx);
@@ -304,6 +335,20 @@
       }
       path.setAttribute('d', d);
     });
+    if (narrow.matches) {
+      lastY = cards[cards.length-1].getBoundingClientRect().bottom - bounds.top - 10;
+      const final = `M${n(previous.x)} ${n(previous.y)}L${n(previous.x)} ${n(lastY)}`;
+      tail.setAttribute('d',final);
+      pieces.push(final);
+      track.setAttribute('d',pieces.join(' '));
+      length = track.getTotalLength();
+      requestProgress();
+    } else {
+      length = 0;
+      track.setAttribute('d','');
+      tail.setAttribute('d','');
+      delete system.dataset.scrollProgress;
+    }
   }
   function measure() {
     if (queued) return;
@@ -311,6 +356,8 @@
     requestAnimationFrame(draw);
   }
   window.addEventListener('resize', measure, {passive:true});
+  window.addEventListener('scroll',requestProgress,{passive:true});
+  if (reduced.addEventListener) reduced.addEventListener('change',requestProgress);
   if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(measure);
     observer.observe(system);
