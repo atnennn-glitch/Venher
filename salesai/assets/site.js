@@ -50,81 +50,6 @@
     if (!event.target.closest('.header')) closeMenu();
   });
 
-  const scenarios = {
-    shop: {
-      title: 'Спочатку потреба, потім пропозиція',
-      copy: 'Бот уточнює запит, щоб рекомендувати доречний продукт із вашої бази.',
-      messages: [
-        'Вітаю! Потрібен подарунок для подруги, але я не знаю, що обрати.',
-        'Вітаю! Допоможу підібрати. Підкажіть бюджет і що подобається подрузі?',
-        'До 1500 грн. Вона любить догляд за тілом.',
-        'Підберу набори для догляду в межах бюджету. Які аромати їй ближчі: свіжі чи солодкі?'
-      ],
-      outcome: 'Виявили потребу · перейшли до підбору'
-    },
-    school: {
-      title: 'Розуміє причину сумніву',
-      copy: 'Замість тиску на клієнта бот уточнює заперечення й спирається на реальні умови продукту.',
-      messages: [
-        'Цікавить навчання, але боюся, що не вистачить часу.',
-        'Розумію. Що складніше: відвідувати заняття за розкладом чи виділити час на практику?',
-        'Саме розклад. Працюю до вечора.',
-        'У цьому прикладі школа надає записи занять — їх можна дивитися у зручний час. Надіслати програму й обговорити навантаження?'
-      ],
-      outcome: 'Уточнили заперечення · запропонували наступний крок'
-    },
-    service: {
-      title: 'Кваліфікує запит і передає контекст',
-      copy: 'Бот збирає потрібні деталі, а менеджер долучається вже з розумінням задачі клієнта.',
-      messages: [
-        'Доброго дня! Хочу консультацію для свого бізнесу.',
-        'Вітаю! Розкажіть, у якій ніші працюєте та яке питання хочете розібрати?',
-        'Магазин одягу. Багато запитів, але мало замовлень.',
-        'Зрозуміло, запит — конверсія переписок у замовлення. Передам його менеджеру для узгодження консультації. Коли вам зручніше бути на зв’язку?'
-      ],
-      outcome: 'Зібрали контекст · підготували передачу менеджеру'
-    }
-  };
-  const messages = document.querySelector('#demo-messages');
-  const scenarioButtons = document.querySelectorAll('[data-scenario]');
-  const replay = document.querySelector('#replay');
-  let currentScenario = 'shop';
-  let replayTimeout;
-  function showScenario(key, animate = false) {
-    const scenario = scenarios[key];
-    if (!scenario) return;
-    currentScenario = key;
-    window.clearTimeout(replayTimeout);
-    replay.disabled = false;
-    messages.classList.remove('replaying');
-    scenarioButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.scenario === key)));
-    document.querySelector('#insight-title').textContent = scenario.title;
-    document.querySelector('#insight-copy').textContent = scenario.copy;
-    const fragment = document.createDocumentFragment();
-    scenario.messages.forEach((text, index) => {
-      const bubble = document.createElement('div');
-      bubble.className = 'bubble ' + (index % 2 === 0 ? 'customer' : 'agent');
-      bubble.textContent = text;
-      fragment.appendChild(bubble);
-    });
-    const outcome = document.createElement('div');
-    outcome.className = 'demo-outcome';
-    const check = document.createElement('span');
-    check.textContent = '✓';
-    check.setAttribute('aria-hidden', 'true');
-    outcome.append(check, document.createTextNode(scenario.outcome));
-    fragment.appendChild(outcome);
-    messages.replaceChildren(fragment);
-    if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      void messages.offsetWidth;
-      messages.classList.add('replaying');
-      replay.disabled = true;
-      replayTimeout = window.setTimeout(() => { replay.disabled = false; }, 2500);
-    }
-  }
-  scenarioButtons.forEach(button => button.addEventListener('click', () => showScenario(button.dataset.scenario)));
-  replay.addEventListener('click', () => showScenario(currentScenario, true));
-
   const form = document.querySelector('#lead-form');
   const submit = document.querySelector('#submit-button');
   const error = document.querySelector('#form-error');
@@ -329,4 +254,68 @@
   if (preference.addEventListener) preference.addEventListener('change', syncAll);
   else preference.addListener(syncAll);
   syncAll();
+})();
+
+(() => {
+  'use strict';
+  const system = document.querySelector('.pain-system');
+  if (!system) return;
+  const svg = system.querySelector('.pain-connections');
+  const hub = system.querySelector('.pain-hub');
+  const cards = [...system.querySelectorAll('.pain-card')];
+  const narrow = window.matchMedia('(max-width: 820px)');
+  let queued = false;
+  const n = value => Math.round(value * 100) / 100;
+  function draw() {
+    queued = false;
+    const bounds = system.getBoundingClientRect();
+    const center = hub.getBoundingClientRect();
+    const cx = center.left - bounds.left + center.width / 2;
+    const cy = center.top - bounds.top + center.height / 2;
+    svg.setAttribute('viewBox', '0 0 ' + n(bounds.width) + ' ' + n(bounds.height));
+    system.dataset.layout = narrow.matches ? 'stack' : 'radial';
+    const radii = [92, 149, 241];
+    system.querySelectorAll('.pain-ring').forEach((ring, i) => {
+      ring.setAttribute('cx', n(cx));
+      ring.setAttribute('cy', n(cy));
+      ring.setAttribute('r', radii[i] * Math.min(1, bounds.width / 1100));
+    });
+    let previous = { x: cx, y: cy + center.height / 2 + 13 };
+    cards.forEach((card, index) => {
+      const pin = card.querySelector('.pain-pin').getBoundingClientRect();
+      const end = { x: pin.left - bounds.left + pin.width / 2, y: pin.top - bounds.top + pin.height / 2 };
+      const path = system.querySelector('[data-pain-link="' + card.id.slice(5) + '"]');
+      let d;
+      if (narrow.matches) {
+        const middle = (previous.y + end.y) / 2;
+        d = `M${n(previous.x)} ${n(previous.y)}C${n(previous.x)} ${n(middle)} ${n(end.x)} ${n(middle)} ${n(end.x)} ${n(end.y)}`;
+        previous = end;
+      } else {
+        const angle = Math.atan2(end.y - cy, end.x - cx);
+        const radius = center.width / 2 + 13;
+        const start = { x: cx + Math.cos(angle) * radius, y: cy + Math.sin(angle) * radius };
+        if (index === 6) {
+          const delta = end.y - start.y;
+          d = `M${n(start.x)} ${n(start.y)}C${n(start.x + 65)} ${n(start.y + delta * .38)} ${n(end.x - 65)} ${n(end.y - delta * .38)} ${n(end.x)} ${n(end.y)}`;
+        } else {
+          const delta = end.x - start.x;
+          d = `M${n(start.x)} ${n(start.y)}C${n(start.x + delta * .42)} ${n(start.y)} ${n(end.x - delta * .38)} ${n(end.y)} ${n(end.x)} ${n(end.y)}`;
+        }
+      }
+      path.setAttribute('d', d);
+    });
+  }
+  function measure() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', measure, {passive:true});
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(measure);
+    observer.observe(system);
+    cards.forEach(card => observer.observe(card));
+  }
+  document.fonts?.ready.then(measure);
+  measure();
 })();
